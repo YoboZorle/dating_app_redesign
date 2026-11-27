@@ -165,11 +165,11 @@ class SafeSpaceHomeScreen extends StatefulWidget {
 }
 
 class _SafeSpaceHomeScreenState extends State<SafeSpaceHomeScreen> {
-  // Starts at index 2 ("Semanta, 29") to match Home2.jpg.
   int _selectedIndex = 2;
   int _carouselBaseIndex = 2;
-  int _carouselKey = 0;
+  int _carouselEpoch = 0;
   int _bottomTabIndex = 1;
+  bool _precached = false;
 
   final Set<String> _bookmarkedIds = <String>{};
   final Map<String, Color> _extractedBackdropColors = <String, Color>{};
@@ -180,7 +180,16 @@ class _SafeSpaceHomeScreenState extends State<SafeSpaceHomeScreen> {
     _extractAllImageBackdrops();
   }
 
-  /// Extracts a dark-tinted backdrop color directly from each user's image.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_precached) return;
+    _precached = true;
+    for (final user in kUserProfiles) {
+      precacheImage(NetworkImage(user.imageUrl), context);
+    }
+  }
+
   Future<void> _extractAllImageBackdrops() async {
     for (final user in kUserProfiles) {
       if (_extractedBackdropColors.containsKey(user.id)) continue;
@@ -190,16 +199,14 @@ class _SafeSpaceHomeScreenState extends State<SafeSpaceHomeScreen> {
           brightness: Brightness.dark,
         );
         final darkBackdrop = Color.alphaBlend(
-          scheme.primary.withValues(alpha: 0.24),
+          scheme.primary.withValues(alpha: 0.25),
           const Color(0xFF120D0C),
         );
         if (!mounted) return;
         setState(() {
           _extractedBackdropColors[user.id] = darkBackdrop;
         });
-      } catch (_) {
-        // Keeps user.fallbackBackdropColor if network image extraction fails.
-      }
+      } catch (_) {}
     }
   }
 
@@ -208,13 +215,18 @@ class _SafeSpaceHomeScreenState extends State<SafeSpaceHomeScreen> {
     return (index % len + len) % len;
   }
 
-  void _selectProfile(int index) {
+  /// Updates the active index smoothly without forcing a widget recreation
+  /// unless re-anchoring from a direct action button.
+  void _goToProfile(int targetIndex, {bool reanchor = false}) {
     if (!mounted || kUserProfiles.isEmpty) return;
-    final nextIndex = _wrapIndex(index);
+    final nextIndex = _wrapIndex(targetIndex);
+    if (nextIndex == _selectedIndex && !reanchor) return;
     setState(() {
       _selectedIndex = nextIndex;
-      _carouselBaseIndex = nextIndex;
-      _carouselKey++;
+      if (reanchor) {
+        _carouselBaseIndex = nextIndex;
+        _carouselEpoch++;
+      }
     });
   }
 
@@ -237,19 +249,22 @@ class _SafeSpaceHomeScreenState extends State<SafeSpaceHomeScreen> {
     final activeBackdrop =
         _extractedBackdropColors[activeUser.id] ??
             activeUser.fallbackBackdropColor;
-    final centerCardWidth = (size.width * 0.84).clamp(290.0, 430.0);
+
+    // Major screen coverage: ~90% width so the centered card dominates and
+    // neighboring slides peek cleanly from left and right edges.
+    final cardWidth = (size.width * 0.90).clamp(300.0, 450.0);
 
     return Scaffold(
       backgroundColor: Colors.black,
       body: AnimatedContainer(
-        duration: const Duration(milliseconds: 380),
+        duration: const Duration(milliseconds: 350),
         curve: Curves.easeOutCubic,
         decoration: BoxDecoration(
           gradient: RadialGradient(
-            center: const Alignment(0, -0.1),
-            radius: 1.1,
+            center: const Alignment(0, -0.05),
+            radius: 1.25,
             colors: [
-              activeBackdrop.withValues(alpha: 0.45),
+              activeBackdrop.withValues(alpha: 0.48),
               Colors.black,
             ],
           ),
@@ -259,15 +274,15 @@ class _SafeSpaceHomeScreenState extends State<SafeSpaceHomeScreen> {
           child: Column(
             children: [
               const _TopBrandBar(),
-              const SizedBox(height: 6),
-              // Full-screen width 3D slide container
+              const SizedBox(height: 4),
+              // Full-width carousel taking the major portion of the screen
               Expanded(
                 child: SizedBox(
                   width: size.width,
                   child: CarouselWidget3D(
-                    key: ValueKey<int>(_carouselKey),
-                    radius: size.width * 0.56,
-                    childScale: 0.90,
+                    key: ValueKey<int>(_carouselEpoch),
+                    radius: size.width * 0.52,
+                    childScale: 0.95,
                     onValueChanged: _onCarouselValueChanged,
                     dragEndBehavior: DragEndBehavior.snapToNearest,
                     backgroundTapBehavior:
@@ -280,9 +295,9 @@ class _SafeSpaceHomeScreenState extends State<SafeSpaceHomeScreen> {
                     spinWhileRotating: false,
                     shouldRotate: false,
                     timeForFullRevolution: 24000,
-                    snapTimeInMillis: 260,
-                    perspectiveStrength: 0.0012,
-                    dragSensitivity: 1.1,
+                    snapTimeInMillis: 300,
+                    perspectiveStrength: 0.001,
+                    dragSensitivity: 1.0,
                     children: List.generate(kUserProfiles.length, (position) {
                       final userIndex = _wrapIndex(
                         _carouselBaseIndex + position,
@@ -294,10 +309,10 @@ class _SafeSpaceHomeScreenState extends State<SafeSpaceHomeScreen> {
                               user.fallbackBackdropColor;
 
                       return CarouselChild(
-                        onTap: () => _selectProfile(userIndex),
+                        onTap: () => _goToProfile(userIndex),
                         child: SizedBox(
-                          width: centerCardWidth,
-                          child: _SlideItem(
+                          width: cardWidth,
+                          child: _SlideCard(
                             user: user,
                             isCentered: isCentered,
                             backdropColor: cardBackdrop,
@@ -311,8 +326,10 @@ class _SafeSpaceHomeScreenState extends State<SafeSpaceHomeScreen> {
                                 }
                               });
                             },
-                            onSend: () => _selectProfile(_selectedIndex + 1),
-                            onLike: () => _selectProfile(_selectedIndex + 1),
+                            onAdvance: () => _goToProfile(
+                              _selectedIndex + 1,
+                              reanchor: true,
+                            ),
                           ),
                         ),
                       );
@@ -320,13 +337,13 @@ class _SafeSpaceHomeScreenState extends State<SafeSpaceHomeScreen> {
                   ),
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 8),
               _BottomNavigationPill(
                 activeIndex: _bottomTabIndex,
                 avatarUrl: activeUser.imageUrl,
                 onSelectTab: (idx) => setState(() => _bottomTabIndex = idx),
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 14),
             ],
           ),
         ),
@@ -335,18 +352,16 @@ class _SafeSpaceHomeScreenState extends State<SafeSpaceHomeScreen> {
   }
 }
 
-/// Renders a full card with user metadata only when [isCentered] is true;
-/// side slides show only their portrait image so the card belongs strictly
-/// to the centered user[cite: 4].
-class _SlideItem extends StatelessWidget {
-  const _SlideItem({
+/// Keeps a fixed layout structure to prevent layout-thrashing hangs during
+/// slow or continuous swipes, fading card chrome in/out smoothly on center.
+class _SlideCard extends StatelessWidget {
+  const _SlideCard({
     required this.user,
     required this.isCentered,
     required this.backdropColor,
     required this.isBookmarked,
     required this.onToggleBookmark,
-    required this.onSend,
-    required this.onLike,
+    required this.onAdvance,
   });
 
   final UserProfile user;
@@ -354,144 +369,142 @@ class _SlideItem extends StatelessWidget {
   final Color backdropColor;
   final bool isBookmarked;
   final VoidCallback onToggleBookmark;
-  final VoidCallback onSend;
-  final VoidCallback onLike;
+  final VoidCallback onAdvance;
 
   @override
   Widget build(BuildContext context) {
-    if (!isCentered) {
-      return ClipRRect(
-        borderRadius: BorderRadius.circular(24),
-        child: Image.network(
-          user.imageUrl,
-          fit: BoxFit.cover,
-          alignment: Alignment.topCenter,
-          errorBuilder: (_, __, ___) => const ColoredBox(
-            color: Color(0xFF181818),
-          ),
-        ),
-      );
-    }
-
     final ratio = (user.matchPercent / 100).clamp(0.0, 1.0);
+    const animDuration = Duration(milliseconds: 220);
 
     return AnimatedContainer(
-      duration: const Duration(milliseconds: 360),
+      duration: animDuration,
       curve: Curves.easeOutCubic,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: backdropColor,
+        color: isCentered ? backdropColor : Colors.transparent,
         borderRadius: BorderRadius.circular(30),
-        boxShadow: [
+        boxShadow: isCentered
+            ? [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.55),
-            blurRadius: 28,
-            offset: const Offset(0, 14),
+            color: Colors.black.withValues(alpha: 0.5),
+            blurRadius: 24,
+            offset: const Offset(0, 12),
           ),
-        ],
+        ]
+            : const [],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 18, 20, 14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
+          AnimatedOpacity(
+            opacity: isCentered ? 1.0 : 0.0,
+            duration: animDuration,
+            curve: Curves.easeOutCubic,
+            child: IgnorePointer(
+              ignoring: !isCentered,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Flexible(
-                      child: Text(
-                        '${user.name}, ${user.age}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 27,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: -0.6,
-                        ),
-                      ),
-                    ),
-                    if (user.verified) ...[
-                      const SizedBox(width: 7),
-                      Container(
-                        width: 19,
-                        height: 19,
-                        decoration: const BoxDecoration(
-                          color: Colors.white,
-                          shape: BoxShape.circle,
-                        ),
-                        child: Icon(
-                          Icons.check_rounded,
-                          color: backdropColor,
-                          size: 13,
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    SizedBox(
-                      width: 34,
-                      height: 6,
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(99),
-                        child: LinearProgressIndicator(
-                          value: ratio,
-                          backgroundColor: Colors.white.withValues(alpha: 0.16),
-                          valueColor: const AlwaysStoppedAnimation<Color>(
-                            Color(0xFF42C773),
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            '${user.name}, ${user.age}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 28,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: -0.6,
+                            ),
                           ),
                         ),
-                      ),
+                        if (user.verified) ...[
+                          const SizedBox(width: 7),
+                          Container(
+                            width: 19,
+                            height: 19,
+                            decoration: const BoxDecoration(
+                              color: Colors.white,
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              Icons.check_rounded,
+                              color: backdropColor,
+                              size: 13,
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        '${user.matchPercent}% MATCH / ${user.intentLabel}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Color(0xFFD6C8C2),
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0.7,
+                    const SizedBox(height: 7),
+                    Row(
+                      children: [
+                        SizedBox(
+                          width: 34,
+                          height: 6,
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(99),
+                            child: LinearProgressIndicator(
+                              value: ratio,
+                              backgroundColor: Colors.white.withValues(
+                                alpha: 0.16,
+                              ),
+                              valueColor: const AlwaysStoppedAnimation<Color>(
+                                Color(0xFF42C773),
+                              ),
+                            ),
+                          ),
                         ),
-                      ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            '${user.matchPercent}% MATCH / ${user.intentLabel}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Color(0xFFD6C8C2),
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 0.7,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 11),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 6,
+                      children: [
+                        _MetadataPill(
+                          leading: Text(
+                            user.flagEmoji,
+                            style: const TextStyle(fontSize: 12),
+                          ),
+                          label: user.locationLabel,
+                        ),
+                        _MetadataPill(
+                          leading: Icon(
+                            Icons.water_drop_rounded,
+                            size: 13,
+                            color: Colors.white.withValues(alpha: 0.65),
+                          ),
+                          label: user.genotype,
+                        ),
+                      ],
                     ),
                   ],
                 ),
-                const SizedBox(height: 12),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 6,
-                  children: [
-                    _MetadataPill(
-                      leading: Text(
-                        user.flagEmoji,
-                        style: const TextStyle(fontSize: 12),
-                      ),
-                      label: user.locationLabel,
-                    ),
-                    _MetadataPill(
-                      leading: Icon(
-                        Icons.water_drop_rounded,
-                        size: 13,
-                        color: Colors.white.withValues(alpha: 0.65),
-                      ),
-                      label: user.genotype,
-                    ),
-                  ],
-                ),
-              ],
+              ),
             ),
           ),
           Expanded(
             child: ClipRRect(
-              borderRadius: const BorderRadius.all(Radius.circular(28)),
+              borderRadius: BorderRadius.circular(28),
               child: Stack(
                 fit: StackFit.expand,
                 children: [
@@ -499,16 +512,8 @@ class _SlideItem extends StatelessWidget {
                     user.imageUrl,
                     fit: BoxFit.cover,
                     alignment: Alignment.topCenter,
-                    loadingBuilder: (context, child, progress) {
-                      if (progress == null) return child;
-                      return const Center(
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: Color(0xFFF6D37E),
-                        ),
-                      );
-                    },
-                    errorBuilder: (context, error, stackTrace) => ColoredBox(
+                    gaplessPlayback: true,
+                    errorBuilder: (_, __, ___) => ColoredBox(
                       color: backdropColor,
                       child: const Center(
                         child: Icon(
@@ -519,104 +524,127 @@ class _SlideItem extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          Color(0x66000000),
-                          Colors.transparent,
-                          Color(0x88000000),
-                        ],
-                        stops: [0.0, 0.42, 1.0],
+                  AnimatedOpacity(
+                    opacity: isCentered ? 1.0 : 0.0,
+                    duration: animDuration,
+                    curve: Curves.easeOutCubic,
+                    child: const DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            Color(0x66000000),
+                            Colors.transparent,
+                            Color(0x88000000),
+                          ],
+                          stops: [0.0, 0.42, 1.0],
+                        ),
                       ),
                     ),
                   ),
-                  Positioned(
-                    top: 16,
-                    left: 16,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          user.introTag,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 1.1,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 11,
-                            vertical: 6,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.88),
-                            borderRadius: BorderRadius.circular(18),
-                          ),
-                          child: Text(
-                            user.badgeText,
-                            style: const TextStyle(
-                              color: Color(0xFF1A1412),
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Positioned(
-                    left: 14,
-                    right: 14,
-                    bottom: 14,
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        _GlassCircleAction(
-                          icon: isBookmarked
-                              ? Icons.bookmark_rounded
-                              : Icons.bookmark_border_rounded,
-                          onTap: onToggleBookmark,
-                        ),
-                        const SizedBox(width: 10),
-                        _GlassCircleAction(
-                          icon: Icons.near_me_rounded,
-                          onTap: onSend,
-                        ),
-                        const Spacer(),
-                        GestureDetector(
-                          onTap: onLike,
-                          child: Container(
-                            width: 68,
-                            height: 68,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              gradient: const LinearGradient(
-                                begin: Alignment.topCenter,
-                                end: Alignment.bottomCenter,
-                                colors: [Color(0xFFF6DE94), Color(0xFFEDAA89)],
-                              ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withValues(alpha: 0.28),
-                                  blurRadius: 16,
-                                  offset: const Offset(0, 6),
+                  AnimatedOpacity(
+                    opacity: isCentered ? 1.0 : 0.0,
+                    duration: animDuration,
+                    curve: Curves.easeOutCubic,
+                    child: IgnorePointer(
+                      ignoring: !isCentered,
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          Positioned(
+                            top: 16,
+                            left: 16,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  user.introTag,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w800,
+                                    letterSpacing: 1.1,
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 11,
+                                    vertical: 6,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withValues(alpha: 0.88),
+                                    borderRadius: BorderRadius.circular(18),
+                                  ),
+                                  child: Text(
+                                    user.badgeText,
+                                    style: const TextStyle(
+                                      color: Color(0xFF1A1412),
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
                                 ),
                               ],
                             ),
-                            child: const Icon(
-                              Icons.favorite_rounded,
-                              color: Color(0xFF141110),
-                              size: 30,
+                          ),
+                          Positioned(
+                            left: 14,
+                            right: 14,
+                            bottom: 14,
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                _GlassCircleAction(
+                                  icon: isBookmarked
+                                      ? Icons.bookmark_rounded
+                                      : Icons.bookmark_border_rounded,
+                                  onTap: onToggleBookmark,
+                                ),
+                                const SizedBox(width: 10),
+                                _GlassCircleAction(
+                                  icon: Icons.near_me_rounded,
+                                  onTap: onAdvance,
+                                ),
+                                const Spacer(),
+                                GestureDetector(
+                                  onTap: onAdvance,
+                                  child: Container(
+                                    width: 68,
+                                    height: 68,
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      gradient: const LinearGradient(
+                                        begin: Alignment.topCenter,
+                                        end: Alignment.bottomCenter,
+                                        colors: [
+                                          Color(0xFFF6DE94),
+                                          Color(0xFFEDAA89),
+                                        ],
+                                      ),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.black.withValues(
+                                            alpha: 0.28,
+                                          ),
+                                          blurRadius: 16,
+                                          offset: const Offset(0, 6),
+                                        ),
+                                      ],
+                                    ),
+                                    child: const Icon(
+                                      Icons.favorite_rounded,
+                                      color: Color(0xFF141110),
+                                      size: 30,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ],
@@ -669,12 +697,12 @@ class _TopBrandBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 6, 16, 4),
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 2),
       child: Row(
         children: [
           Container(
-            width: 44,
-            height: 44,
+            width: 42,
+            height: 42,
             decoration: const BoxDecoration(
               color: Color(0xFF171717),
               shape: BoxShape.circle,
@@ -702,7 +730,7 @@ class _TopBrandBar extends StatelessWidget {
           ),
           SizedBox(
             width: 56,
-            height: 44,
+            height: 42,
             child: Stack(
               alignment: Alignment.centerRight,
               children: [
@@ -784,7 +812,7 @@ class _BottomNavigationPill extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 24),
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
         color: const Color(0xFF121212),
         borderRadius: BorderRadius.circular(40),
@@ -811,6 +839,7 @@ class _BottomNavigationPill extends StatelessWidget {
                   avatarUrl,
                   fit: BoxFit.cover,
                   alignment: Alignment.topCenter,
+                  gaplessPlayback: true,
                   errorBuilder: (_, __, ___) => const Icon(
                     Icons.person_rounded,
                     color: Colors.white,
@@ -836,6 +865,7 @@ class _BottomNavigationPill extends StatelessWidget {
             onTap: () => onSelectTab(1),
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 200),
+              curve: Curves.easeOutCubic,
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
               decoration: BoxDecoration(
                 color: activeIndex == 1
