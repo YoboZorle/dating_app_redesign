@@ -26,94 +26,134 @@ class SafeSpaceApp extends StatelessWidget {
   }
 }
 
-class ProfileIntro {
-  const ProfileIntro({
+class UserProfile {
+  const UserProfile({
+    required this.id,
     required this.name,
     required this.age,
     required this.verified,
     required this.matchPercent,
     required this.intentLabel,
+    required this.flagEmoji,
+    required this.locationLabel,
+    required this.genotype,
     required this.introTag,
     required this.badgeText,
     required this.imageUrl,
+    required this.fallbackBackdropColor,
   });
 
+  final String id;
   final String name;
   final int age;
   final bool verified;
   final int matchPercent;
   final String intentLabel;
+  final String flagEmoji;
+  final String locationLabel;
+  final String genotype;
   final String introTag;
   final String badgeText;
   final String imageUrl;
+  final Color fallbackBackdropColor;
 }
 
-const kProfileIntros = <ProfileIntro>[
-  ProfileIntro(
-    name: 'Semanta',
-    age: 29,
+const kUserProfiles = <UserProfile>[
+  UserProfile(
+    id: 'amara',
+    name: 'Amara',
+    age: 27,
     verified: true,
-    matchPercent: 87,
-    intentLabel: 'MARRY WITHIN 2 YEARS',
+    matchPercent: 92,
+    intentLabel: 'MARRY WITHIN 1 YEAR',
+    flagEmoji: '🇳🇬',
+    locationLabel: 'Lagos • Nigeria',
+    genotype: 'AA Genotype',
     introTag: 'INTRO 01 / 06',
     badgeText: 'Likes you 😍',
     imageUrl:
-        'https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?auto=format&fit=crop&w=900&q=80',
+    'https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?auto=format&fit=crop&w=900&q=80',
+    fallbackBackdropColor: Color(0xFF1F1924),
   ),
-  ProfileIntro(
-    name: 'Semanta',
-    age: 29,
+  UserProfile(
+    id: 'zainab',
+    name: 'Zainab',
+    age: 26,
     verified: true,
-    matchPercent: 87,
-    intentLabel: 'MARRY WITHIN 2 YEARS',
+    matchPercent: 84,
+    intentLabel: 'MARRY IN 1–2 YEARS',
+    flagEmoji: '🇬🇭',
+    locationLabel: 'Accra • Ghana',
+    genotype: 'AS Genotype',
     introTag: 'INTRO 02 / 06',
-    badgeText: 'Likes you 😍',
+    badgeText: 'Super liked you ✨',
     imageUrl:
-        'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=900&q=80',
+    'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=900&q=80',
+    fallbackBackdropColor: Color(0xFF241A15),
   ),
-  ProfileIntro(
+  UserProfile(
+    id: 'semanta',
     name: 'Semanta',
     age: 29,
     verified: true,
     matchPercent: 87,
     intentLabel: 'MARRY WITHIN 2 YEARS',
+    flagEmoji: '🇿🇦',
+    locationLabel: 'Cape Town • South Africa',
+    genotype: 'AA Genotype',
     introTag: 'INTRO 03 / 06',
     badgeText: 'Likes you 😍',
     imageUrl:
-        'https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=900&q=80',
+    'https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=900&q=80',
+    fallbackBackdropColor: Color(0xFF24130F),
   ),
-  ProfileIntro(
-    name: 'Semanta',
-    age: 29,
+  UserProfile(
+    id: 'chisom',
+    name: 'Chisom',
+    age: 28,
     verified: true,
-    matchPercent: 87,
-    intentLabel: 'MARRY WITHIN 2 YEARS',
+    matchPercent: 95,
+    intentLabel: 'MARRY WITHIN 1 YEAR',
+    flagEmoji: '🇳🇬',
+    locationLabel: 'Abuja • Nigeria',
+    genotype: 'AA Genotype',
     introTag: 'INTRO 04 / 06',
     badgeText: 'Likes you 😍',
     imageUrl:
-        'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=900&q=80',
+    'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=900&q=80',
+    fallbackBackdropColor: Color(0xFF211822),
   ),
-  ProfileIntro(
-    name: 'Semanta',
-    age: 29,
+  UserProfile(
+    id: 'nadia',
+    name: 'Nadia',
+    age: 30,
     verified: true,
-    matchPercent: 87,
+    matchPercent: 89,
     intentLabel: 'MARRY WITHIN 2 YEARS',
+    flagEmoji: '🇰🇪',
+    locationLabel: 'Nairobi • Kenya',
+    genotype: 'AA Genotype',
     introTag: 'INTRO 05 / 06',
-    badgeText: 'Likes you 😍',
+    badgeText: 'New match 💫',
     imageUrl:
-        'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=900&q=80',
+    'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=900&q=80',
+    fallbackBackdropColor: Color(0xFF172022),
   ),
-  ProfileIntro(
-    name: 'Semanta',
-    age: 29,
+  UserProfile(
+    id: 'tolu',
+    name: 'Tolu',
+    age: 25,
     verified: true,
-    matchPercent: 87,
-    intentLabel: 'MARRY WITHIN 2 YEARS',
+    matchPercent: 81,
+    intentLabel: 'MARRY IN 2–3 YEARS',
+    flagEmoji: '🇬🇧',
+    locationLabel: 'London • United Kingdom',
+    genotype: 'AA Genotype',
     introTag: 'INTRO 06 / 06',
     badgeText: 'Likes you 😍',
     imageUrl:
-        'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=900&q=80',
+    'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=900&q=80',
+    fallbackBackdropColor: Color(0xFF23181A),
   ),
 ];
 
@@ -125,20 +165,51 @@ class SafeSpaceHomeScreen extends StatefulWidget {
 }
 
 class _SafeSpaceHomeScreenState extends State<SafeSpaceHomeScreen> {
-  // Starts at index 2 ("INTRO 03 / 06") to match the screenshot.
+  // Starts at index 2 ("Semanta, 29") to match Home2.jpg.
   int _selectedIndex = 2;
   int _carouselBaseIndex = 2;
   int _carouselKey = 0;
-  bool _bookmarked = false;
-  int _bottomTabIndex = 1; // 0: Grid/Explore, 1: Marriage, 2: Messages
+  int _bottomTabIndex = 1;
+
+  final Set<String> _bookmarkedIds = <String>{};
+  final Map<String, Color> _extractedBackdropColors = <String, Color>{};
+
+  @override
+  void initState() {
+    super.initState();
+    _extractAllImageBackdrops();
+  }
+
+  /// Extracts a dark-tinted backdrop color directly from each user's image.
+  Future<void> _extractAllImageBackdrops() async {
+    for (final user in kUserProfiles) {
+      if (_extractedBackdropColors.containsKey(user.id)) continue;
+      try {
+        final scheme = await ColorScheme.fromImageProvider(
+          provider: NetworkImage(user.imageUrl),
+          brightness: Brightness.dark,
+        );
+        final darkBackdrop = Color.alphaBlend(
+          scheme.primary.withValues(alpha: 0.24),
+          const Color(0xFF120D0C),
+        );
+        if (!mounted) return;
+        setState(() {
+          _extractedBackdropColors[user.id] = darkBackdrop;
+        });
+      } catch (_) {
+        // Keeps user.fallbackBackdropColor if network image extraction fails.
+      }
+    }
+  }
 
   int _wrapIndex(int index) {
-    final len = kProfileIntros.length;
+    final len = kUserProfiles.length;
     return (index % len + len) % len;
   }
 
   void _selectProfile(int index) {
-    if (!mounted || kProfileIntros.isEmpty) return;
+    if (!mounted || kUserProfiles.isEmpty) return;
     final nextIndex = _wrapIndex(index);
     setState(() {
       _selectedIndex = nextIndex;
@@ -148,9 +219,9 @@ class _SafeSpaceHomeScreenState extends State<SafeSpaceHomeScreen> {
   }
 
   void _onCarouselValueChanged(double value) {
-    if (!mounted || kProfileIntros.isEmpty || !value.isFinite) return;
+    if (!mounted || kUserProfiles.isEmpty || !value.isFinite) return;
     const twoPi = 6.283185307179586;
-    final stepAngle = twoPi / kProfileIntros.length;
+    final stepAngle = twoPi / kUserProfiles.length;
     final rotationSteps = -(value / stepAngle).round();
     final nextIndex = _wrapIndex(_carouselBaseIndex + rotationSteps);
     if (nextIndex == _selectedIndex) return;
@@ -162,95 +233,431 @@ class _SafeSpaceHomeScreenState extends State<SafeSpaceHomeScreen> {
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
-    final profile = kProfileIntros[_selectedIndex];
-    final cardWidth = (size.width * 0.86).clamp(300.0, 420.0);
+    final activeUser = kUserProfiles[_selectedIndex];
+    final activeBackdrop =
+        _extractedBackdropColors[activeUser.id] ??
+            activeUser.fallbackBackdropColor;
+    final centerCardWidth = (size.width * 0.84).clamp(290.0, 430.0);
 
     return Scaffold(
       backgroundColor: Colors.black,
-      body: SafeArea(
-        bottom: false,
-        child: Column(
-          children: [
-            const _TopBrandBar(),
-            const SizedBox(height: 8),
-            Expanded(
-              child: Container(
-                width: cardWidth,
-                margin: const EdgeInsets.only(bottom: 12),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF21130F),
-                  borderRadius: BorderRadius.circular(28),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 18, 20, 12),
-                      child: _ProfileHeaderBlock(profile: profile),
-                    ),
-                    Expanded(
-                      child: SizedBox(
-                        width: size.width,
-                        child: CarouselWidget3D(
-                          key: ValueKey<int>(_carouselKey),
-                          radius: size.width * 0.56,
-                          childScale: 0.96,
-                          onValueChanged: _onCarouselValueChanged,
-                          dragEndBehavior: DragEndBehavior.snapToNearest,
-                          backgroundTapBehavior:
-                              BackgroundTapBehavior.startAndSnapToNearest,
-                          childTapBehavior: ChildTapBehavior.stopAndSnapToChild,
-                          isDragInteractive: true,
-                          onlyRenderForeground: false,
-                          clockwise: false,
-                          backgroundBlur: 0,
-                          spinWhileRotating: false,
-                          shouldRotate: false,
-                          timeForFullRevolution: 24000,
-                          snapTimeInMillis: 260,
-                          perspectiveStrength: 0.0012,
-                          dragSensitivity: 1.1,
-                          children: List.generate(kProfileIntros.length, (
-                            position,
-                          ) {
-                            final imageIndex = _wrapIndex(
-                              _carouselBaseIndex + position,
-                            );
-                            final item = kProfileIntros[imageIndex];
+      body: AnimatedContainer(
+        duration: const Duration(milliseconds: 380),
+        curve: Curves.easeOutCubic,
+        decoration: BoxDecoration(
+          gradient: RadialGradient(
+            center: const Alignment(0, -0.1),
+            radius: 1.1,
+            colors: [
+              activeBackdrop.withValues(alpha: 0.45),
+              Colors.black,
+            ],
+          ),
+        ),
+        child: SafeArea(
+          bottom: false,
+          child: Column(
+            children: [
+              const _TopBrandBar(),
+              const SizedBox(height: 6),
+              // Full-screen width 3D slide container
+              Expanded(
+                child: SizedBox(
+                  width: size.width,
+                  child: CarouselWidget3D(
+                    key: ValueKey<int>(_carouselKey),
+                    radius: size.width * 0.56,
+                    childScale: 0.90,
+                    onValueChanged: _onCarouselValueChanged,
+                    dragEndBehavior: DragEndBehavior.snapToNearest,
+                    backgroundTapBehavior:
+                    BackgroundTapBehavior.startAndSnapToNearest,
+                    childTapBehavior: ChildTapBehavior.stopAndSnapToChild,
+                    isDragInteractive: true,
+                    onlyRenderForeground: false,
+                    clockwise: false,
+                    backgroundBlur: 0,
+                    spinWhileRotating: false,
+                    shouldRotate: false,
+                    timeForFullRevolution: 24000,
+                    snapTimeInMillis: 260,
+                    perspectiveStrength: 0.0012,
+                    dragSensitivity: 1.1,
+                    children: List.generate(kUserProfiles.length, (position) {
+                      final userIndex = _wrapIndex(
+                        _carouselBaseIndex + position,
+                      );
+                      final user = kUserProfiles[userIndex];
+                      final isCentered = userIndex == _selectedIndex;
+                      final cardBackdrop =
+                          _extractedBackdropColors[user.id] ??
+                              user.fallbackBackdropColor;
 
-                            return CarouselChild(
-                              onTap: () => _selectProfile(imageIndex),
-                              child: SizedBox(
-                                width: cardWidth,
-                                child: _PhotoCard(
-                                  item: item,
-                                  bookmarked: _bookmarked,
-                                  onToggleBookmark: () {
-                                    setState(() => _bookmarked = !_bookmarked);
-                                  },
-                                  onSend: () =>
-                                      _selectProfile(_selectedIndex + 1),
-                                  onLike: () =>
-                                      _selectProfile(_selectedIndex + 1),
-                                ),
-                              ),
-                            );
-                          }),
+                      return CarouselChild(
+                        onTap: () => _selectProfile(userIndex),
+                        child: SizedBox(
+                          width: centerCardWidth,
+                          child: _SlideItem(
+                            user: user,
+                            isCentered: isCentered,
+                            backdropColor: cardBackdrop,
+                            isBookmarked: _bookmarkedIds.contains(user.id),
+                            onToggleBookmark: () {
+                              setState(() {
+                                if (_bookmarkedIds.contains(user.id)) {
+                                  _bookmarkedIds.remove(user.id);
+                                } else {
+                                  _bookmarkedIds.add(user.id);
+                                }
+                              });
+                            },
+                            onSend: () => _selectProfile(_selectedIndex + 1),
+                            onLike: () => _selectProfile(_selectedIndex + 1),
+                          ),
+                        ),
+                      );
+                    }),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              _BottomNavigationPill(
+                activeIndex: _bottomTabIndex,
+                avatarUrl: activeUser.imageUrl,
+                onSelectTab: (idx) => setState(() => _bottomTabIndex = idx),
+              ),
+              const SizedBox(height: 18),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Renders a full card with user metadata only when [isCentered] is true;
+/// side slides show only their portrait image so the card belongs strictly
+/// to the centered user[cite: 4].
+class _SlideItem extends StatelessWidget {
+  const _SlideItem({
+    required this.user,
+    required this.isCentered,
+    required this.backdropColor,
+    required this.isBookmarked,
+    required this.onToggleBookmark,
+    required this.onSend,
+    required this.onLike,
+  });
+
+  final UserProfile user;
+  final bool isCentered;
+  final Color backdropColor;
+  final bool isBookmarked;
+  final VoidCallback onToggleBookmark;
+  final VoidCallback onSend;
+  final VoidCallback onLike;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!isCentered) {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(24),
+        child: Image.network(
+          user.imageUrl,
+          fit: BoxFit.cover,
+          alignment: Alignment.topCenter,
+          errorBuilder: (_, __, ___) => const ColoredBox(
+            color: Color(0xFF181818),
+          ),
+        ),
+      );
+    }
+
+    final ratio = (user.matchPercent / 100).clamp(0.0, 1.0);
+
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 360),
+      curve: Curves.easeOutCubic,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: backdropColor,
+        borderRadius: BorderRadius.circular(30),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.55),
+            blurRadius: 28,
+            offset: const Offset(0, 14),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 18, 20, 14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        '${user.name}, ${user.age}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 27,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -0.6,
+                        ),
+                      ),
+                    ),
+                    if (user.verified) ...[
+                      const SizedBox(width: 7),
+                      Container(
+                        width: 19,
+                        height: 19,
+                        decoration: const BoxDecoration(
+                          color: Colors.white,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          Icons.check_rounded,
+                          color: backdropColor,
+                          size: 13,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    SizedBox(
+                      width: 34,
+                      height: 6,
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(99),
+                        child: LinearProgressIndicator(
+                          value: ratio,
+                          backgroundColor: Colors.white.withValues(alpha: 0.16),
+                          valueColor: const AlwaysStoppedAnimation<Color>(
+                            Color(0xFF42C773),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        '${user.matchPercent}% MATCH / ${user.intentLabel}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Color(0xFFD6C8C2),
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.7,
                         ),
                       ),
                     ),
                   ],
                 ),
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  children: [
+                    _MetadataPill(
+                      leading: Text(
+                        user.flagEmoji,
+                        style: const TextStyle(fontSize: 12),
+                      ),
+                      label: user.locationLabel,
+                    ),
+                    _MetadataPill(
+                      leading: Icon(
+                        Icons.water_drop_rounded,
+                        size: 13,
+                        color: Colors.white.withValues(alpha: 0.65),
+                      ),
+                      label: user.genotype,
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: ClipRRect(
+              borderRadius: const BorderRadius.all(Radius.circular(28)),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Image.network(
+                    user.imageUrl,
+                    fit: BoxFit.cover,
+                    alignment: Alignment.topCenter,
+                    loadingBuilder: (context, child, progress) {
+                      if (progress == null) return child;
+                      return const Center(
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Color(0xFFF6D37E),
+                        ),
+                      );
+                    },
+                    errorBuilder: (context, error, stackTrace) => ColoredBox(
+                      color: backdropColor,
+                      child: const Center(
+                        child: Icon(
+                          Icons.portrait_rounded,
+                          size: 56,
+                          color: Color(0xFF9C847C),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          Color(0x66000000),
+                          Colors.transparent,
+                          Color(0x88000000),
+                        ],
+                        stops: [0.0, 0.42, 1.0],
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    top: 16,
+                    left: 16,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          user.introTag,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 1.1,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 11,
+                            vertical: 6,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.88),
+                            borderRadius: BorderRadius.circular(18),
+                          ),
+                          child: Text(
+                            user.badgeText,
+                            style: const TextStyle(
+                              color: Color(0xFF1A1412),
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Positioned(
+                    left: 14,
+                    right: 14,
+                    bottom: 14,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        _GlassCircleAction(
+                          icon: isBookmarked
+                              ? Icons.bookmark_rounded
+                              : Icons.bookmark_border_rounded,
+                          onTap: onToggleBookmark,
+                        ),
+                        const SizedBox(width: 10),
+                        _GlassCircleAction(
+                          icon: Icons.near_me_rounded,
+                          onTap: onSend,
+                        ),
+                        const Spacer(),
+                        GestureDetector(
+                          onTap: onLike,
+                          child: Container(
+                            width: 68,
+                            height: 68,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              gradient: const LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [Color(0xFFF6DE94), Color(0xFFEDAA89)],
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.28),
+                                  blurRadius: 16,
+                                  offset: const Offset(0, 6),
+                                ),
+                              ],
+                            ),
+                            child: const Icon(
+                              Icons.favorite_rounded,
+                              color: Color(0xFF141110),
+                              size: 30,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
             ),
-            _BottomNavigationPill(
-              activeIndex: _bottomTabIndex,
-              avatarUrl: profile.imageUrl,
-              onSelectTab: (idx) => setState(() => _bottomTabIndex = idx),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MetadataPill extends StatelessWidget {
+  const _MetadataPill({required this.leading, required this.label});
+
+  final Widget leading;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+      decoration: BoxDecoration(
+        color: Colors.black.withValues(alpha: 0.34),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          leading,
+          const SizedBox(width: 6),
+          Text(
+            label,
+            style: const TextStyle(
+              color: Color(0xFFDAD0CC),
+              fontSize: 11.5,
+              fontWeight: FontWeight.w500,
             ),
-            const SizedBox(height: 18),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -326,245 +733,6 @@ class _TopBrandBar extends StatelessWidget {
                         fontSize: 10,
                         fontWeight: FontWeight.w800,
                       ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ProfileHeaderBlock extends StatelessWidget {
-  const _ProfileHeaderBlock({required this.profile});
-
-  final ProfileIntro profile;
-
-  @override
-  Widget build(BuildContext context) {
-    final ratio = (profile.matchPercent / 100).clamp(0.0, 1.0);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Text(
-              '${profile.name}, ${profile.age}',
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 27,
-                fontWeight: FontWeight.w800,
-                letterSpacing: -0.6,
-              ),
-            ),
-            if (profile.verified) ...[
-              const SizedBox(width: 7),
-              Container(
-                width: 19,
-                height: 19,
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.check_rounded,
-                  color: Color(0xFF21130F),
-                  size: 13,
-                ),
-              ),
-            ],
-          ],
-        ),
-        const SizedBox(height: 8),
-        Row(
-          children: [
-            SizedBox(
-              width: 34,
-              height: 6,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(99),
-                child: LinearProgressIndicator(
-                  value: ratio,
-                  backgroundColor: Colors.white.withValues(alpha: 0.16),
-                  valueColor: const AlwaysStoppedAnimation<Color>(
-                    Color(0xFF42C773),
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                '${profile.matchPercent}% MATCH / ${profile.intentLabel}',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: Color(0xFFD6C8C2),
-                  fontSize: 10.5,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.7,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-}
-
-class _PhotoCard extends StatelessWidget {
-  const _PhotoCard({
-    required this.item,
-    required this.bookmarked,
-    required this.onToggleBookmark,
-    required this.onSend,
-    required this.onLike,
-  });
-
-  final ProfileIntro item;
-  final bool bookmarked;
-  final VoidCallback onToggleBookmark;
-  final VoidCallback onSend;
-  final VoidCallback onLike;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        color: const Color(0xFF2C1914),
-        borderRadius: BorderRadius.circular(28),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.45),
-            blurRadius: 24,
-            offset: const Offset(0, 12),
-          ),
-        ],
-      ),
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          Image.network(
-            item.imageUrl,
-            fit: BoxFit.cover,
-            alignment: Alignment.topCenter,
-            loadingBuilder: (context, child, progress) {
-              if (progress == null) return child;
-              return const Center(
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: Color(0xFFF6D37E),
-                ),
-              );
-            },
-            errorBuilder: (context, error, stackTrace) => const ColoredBox(
-              color: Color(0xFF2E1A15),
-              child: Center(
-                child: Icon(
-                  Icons.portrait_rounded,
-                  size: 56,
-                  color: Color(0xFF9C847C),
-                ),
-              ),
-            ),
-          ),
-          const DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Color(0x66000000),
-                  Colors.transparent,
-                  Color(0x88000000),
-                ],
-                stops: [0.0, 0.42, 1.0],
-              ),
-            ),
-          ),
-          Positioned(
-            top: 16,
-            left: 16,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  item.introTag,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 1.1,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 11,
-                    vertical: 6,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.88),
-                    borderRadius: BorderRadius.circular(18),
-                  ),
-                  child: Text(
-                    item.badgeText,
-                    style: const TextStyle(
-                      color: Color(0xFF1A1412),
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Positioned(
-            left: 14,
-            right: 14,
-            bottom: 14,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                _GlassCircleAction(
-                  icon: bookmarked
-                      ? Icons.bookmark_rounded
-                      : Icons.bookmark_border_rounded,
-                  onTap: onToggleBookmark,
-                ),
-                const SizedBox(width: 10),
-                _GlassCircleAction(icon: Icons.near_me_rounded, onTap: onSend),
-                const Spacer(),
-                GestureDetector(
-                  onTap: onLike,
-                  child: Container(
-                    width: 68,
-                    height: 68,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: const LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [Color(0xFFF6DE94), Color(0xFFEDAA89)],
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.28),
-                          blurRadius: 16,
-                          offset: const Offset(0, 6),
-                        ),
-                      ],
-                    ),
-                    child: const Icon(
-                      Icons.favorite_rounded,
-                      color: Color(0xFF141110),
-                      size: 30,
                     ),
                   ),
                 ),
