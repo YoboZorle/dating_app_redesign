@@ -21,9 +21,71 @@ class SafeSpaceApp extends StatelessWidget {
         ),
         fontFamily: 'Roboto',
       ),
+      builder: (context, child) {
+        final mediaQuery = MediaQuery.of(context);
+        // Clamp extreme OS text scaling so layout pills and headers stay intact.
+        final clampedScaler = mediaQuery.textScaler.clamp(
+          minScaleFactor: 0.85,
+          maxScaleFactor: 1.2,
+        );
+        return MediaQuery(
+          data: mediaQuery.copyWith(textScaler: clampedScaler),
+          child: child ?? const SizedBox.shrink(),
+        );
+      },
       home: const SafeSpaceHomeScreen(),
     );
   }
+}
+
+/// Computes responsive dimensions and typography from the current viewport size.
+class _ResponsiveMetrics {
+  _ResponsiveMetrics(Size size)
+      : width = size.width,
+        height = size.height,
+        shortSide = size.shortestSide,
+        isCompact = size.width < 360 || size.height < 680,
+        isTablet = size.shortestSide >= 600;
+
+  final double width;
+  final double height;
+  final double shortSide;
+  final bool isCompact;
+  final bool isTablet;
+
+  // Normalized scale factor across ~360px compact to ~768px+ tablet screens.
+  double get scale => ((shortSide - 360.0) / 400.0).clamp(0.0, 1.0);
+
+  double _lerp(double minVal, double maxVal) =>
+      minVal + (maxVal - minVal) * scale;
+
+  double get childScale => isTablet ? 0.82 : (isCompact ? 0.96 : 0.95);
+
+  double get baseSlideWidth {
+    final factor = isTablet ? 0.62 : (isCompact ? 0.92 : 0.90);
+    return (width * factor).clamp(270.0, 520.0);
+  }
+
+  double get centeredCardWidth => baseSlideWidth * childScale;
+
+  double get carouselRadius {
+    if (isTablet) return (width * 0.42).clamp(280.0, 460.0);
+    return (width * (isCompact ? 0.56 : 0.52)).clamp(170.0, 320.0);
+  }
+
+  double get topBarHeight => _lerp(40.0, 52.0);
+  double get brandFontSize => _lerp(22.0, 30.0);
+  double get nameFontSize => _lerp(23.0, 33.0);
+  double get metaFontSize => _lerp(9.5, 12.0);
+  double get pillFontSize => _lerp(10.5, 13.0);
+  double get cardRadius => _lerp(24.0, 34.0);
+  double get imageRadius => _lerp(20.0, 28.0);
+  double get cardHorizontalPadding => _lerp(14.0, 24.0);
+  double get cardTopPadding => _lerp(12.0, 20.0);
+  double get headerTopOffset => _lerp(104.0, 132.0);
+  double get actionSize => _lerp(42.0, 54.0);
+  double get likeSize => _lerp(56.0, 76.0);
+  double get bottomSpacing => _lerp(10.0, 22.0);
 }
 
 class UserProfile {
@@ -215,8 +277,6 @@ class _SafeSpaceHomeScreenState extends State<SafeSpaceHomeScreen> {
     return (index % len + len) % len;
   }
 
-  /// Updates the active index smoothly without forcing a widget recreation
-  /// unless re-anchoring from a direct action button.
   void _goToProfile(int targetIndex, {bool reanchor = false}) {
     if (!mounted || kUserProfiles.isEmpty) return;
     final nextIndex = _wrapIndex(targetIndex);
@@ -244,15 +304,11 @@ class _SafeSpaceHomeScreenState extends State<SafeSpaceHomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.sizeOf(context);
+    final metrics = _ResponsiveMetrics(MediaQuery.sizeOf(context));
     final activeUser = kUserProfiles[_selectedIndex];
     final activeBackdrop =
         _extractedBackdropColors[activeUser.id] ??
             activeUser.fallbackBackdropColor;
-
-    // Major screen coverage: ~90% width so the centered card dominates and
-    // neighboring slides peek cleanly from left and right edges.
-    final cardWidth = (size.width * 0.90).clamp(300.0, 450.0);
 
     return Scaffold(
       backgroundColor: Colors.black,
@@ -264,7 +320,7 @@ class _SafeSpaceHomeScreenState extends State<SafeSpaceHomeScreen> {
             center: const Alignment(0, -0.05),
             radius: 1.25,
             colors: [
-              activeBackdrop.withValues(alpha: 0.48),
+              activeBackdrop.withValues(alpha: 0.78),
               Colors.black,
             ],
           ),
@@ -273,77 +329,97 @@ class _SafeSpaceHomeScreenState extends State<SafeSpaceHomeScreen> {
           bottom: false,
           child: Column(
             children: [
-              const _TopBrandBar(),
-              const SizedBox(height: 4),
-              // Full-width carousel taking the major portion of the screen
+              _TopBrandBar(metrics: metrics),
+              SizedBox(height: metrics.isCompact ? 2 : 6),
               Expanded(
                 child: SizedBox(
-                  width: size.width,
-                  child: CarouselWidget3D(
-                    key: ValueKey<int>(_carouselEpoch),
-                    radius: size.width * 0.52,
-                    childScale: 0.95,
-                    onValueChanged: _onCarouselValueChanged,
-                    dragEndBehavior: DragEndBehavior.snapToNearest,
-                    backgroundTapBehavior:
-                    BackgroundTapBehavior.startAndSnapToNearest,
-                    childTapBehavior: ChildTapBehavior.stopAndSnapToChild,
-                    isDragInteractive: true,
-                    onlyRenderForeground: false,
-                    clockwise: false,
-                    backgroundBlur: 0,
-                    spinWhileRotating: false,
-                    shouldRotate: false,
-                    timeForFullRevolution: 24000,
-                    snapTimeInMillis: 300,
-                    perspectiveStrength: 0.001,
-                    dragSensitivity: 1.0,
-                    children: List.generate(kUserProfiles.length, (position) {
-                      final userIndex = _wrapIndex(
-                        _carouselBaseIndex + position,
-                      );
-                      final user = kUserProfiles[userIndex];
-                      final isCentered = userIndex == _selectedIndex;
-                      final cardBackdrop =
-                          _extractedBackdropColors[user.id] ??
-                              user.fallbackBackdropColor;
-
-                      return CarouselChild(
-                        onTap: () => _goToProfile(userIndex),
-                        child: SizedBox(
-                          width: cardWidth,
-                          child: _SlideCard(
-                            user: user,
-                            isCentered: isCentered,
-                            backdropColor: cardBackdrop,
-                            isBookmarked: _bookmarkedIds.contains(user.id),
-                            onToggleBookmark: () {
-                              setState(() {
-                                if (_bookmarkedIds.contains(user.id)) {
-                                  _bookmarkedIds.remove(user.id);
-                                } else {
-                                  _bookmarkedIds.add(user.id);
-                                }
-                              });
-                            },
-                            onAdvance: () => _goToProfile(
-                              _selectedIndex + 1,
-                              reanchor: true,
+                  width: metrics.width,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      Positioned.fill(
+                        child: Align(
+                          alignment: Alignment.center,
+                          child: SizedBox(
+                            width: metrics.centeredCardWidth,
+                            child: _StationaryProfileCard(
+                              user: activeUser,
+                              backdropColor: activeBackdrop,
+                              metrics: metrics,
                             ),
                           ),
                         ),
-                      );
-                    }),
+                      ),
+                      Positioned.fill(
+                        child: CarouselWidget3D(
+                          key: ValueKey<int>(_carouselEpoch),
+                          radius: metrics.carouselRadius,
+                          childScale: metrics.childScale,
+                          onValueChanged: _onCarouselValueChanged,
+                          dragEndBehavior: DragEndBehavior.snapToNearest,
+                          backgroundTapBehavior:
+                          BackgroundTapBehavior.startAndSnapToNearest,
+                          childTapBehavior:
+                          ChildTapBehavior.stopAndSnapToChild,
+                          isDragInteractive: true,
+                          onlyRenderForeground: false,
+                          clockwise: false,
+                          backgroundBlur: 0,
+                          spinWhileRotating: false,
+                          shouldRotate: false,
+                          timeForFullRevolution: 24000,
+                          snapTimeInMillis: 300,
+                          perspectiveStrength: 0.001,
+                          dragSensitivity: 1.0,
+                          children: List.generate(kUserProfiles.length, (
+                              position,
+                              ) {
+                            final userIndex = _wrapIndex(
+                              _carouselBaseIndex + position,
+                            );
+                            final user = kUserProfiles[userIndex];
+                            final isCentered = userIndex == _selectedIndex;
+
+                            return CarouselChild(
+                              onTap: () => _goToProfile(userIndex),
+                              child: SizedBox(
+                                width: metrics.baseSlideWidth,
+                                child: _SwipingImageOverlay(
+                                  user: user,
+                                  isCentered: isCentered,
+                                  metrics: metrics,
+                                  isBookmarked: _bookmarkedIds.contains(user.id),
+                                  onToggleBookmark: () {
+                                    setState(() {
+                                      if (_bookmarkedIds.contains(user.id)) {
+                                        _bookmarkedIds.remove(user.id);
+                                      } else {
+                                        _bookmarkedIds.add(user.id);
+                                      }
+                                    });
+                                  },
+                                  onAdvance: () => _goToProfile(
+                                    _selectedIndex + 1,
+                                    reanchor: true,
+                                  ),
+                                ),
+                              ),
+                            );
+                          }),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
-              const SizedBox(height: 8),
+              SizedBox(height: metrics.isCompact ? 4 : 8),
               _BottomNavigationPill(
                 activeIndex: _bottomTabIndex,
                 avatarUrl: activeUser.imageUrl,
+                metrics: metrics,
                 onSelectTab: (idx) => setState(() => _bottomTabIndex = idx),
               ),
-              const SizedBox(height: 14),
+              SizedBox(height: metrics.bottomSpacing),
             ],
           ),
         ),
@@ -352,59 +428,74 @@ class _SafeSpaceHomeScreenState extends State<SafeSpaceHomeScreen> {
   }
 }
 
-/// Keeps a fixed layout structure to prevent layout-thrashing hangs during
-/// slow or continuous swipes, fading card chrome in/out smoothly on center.
-class _SlideCard extends StatelessWidget {
-  const _SlideCard({
+class _StationaryProfileCard extends StatelessWidget {
+  const _StationaryProfileCard({
     required this.user,
-    required this.isCentered,
     required this.backdropColor,
-    required this.isBookmarked,
-    required this.onToggleBookmark,
-    required this.onAdvance,
+    required this.metrics,
   });
 
   final UserProfile user;
-  final bool isCentered;
   final Color backdropColor;
-  final bool isBookmarked;
-  final VoidCallback onToggleBookmark;
-  final VoidCallback onAdvance;
+  final _ResponsiveMetrics metrics;
 
   @override
   Widget build(BuildContext context) {
     final ratio = (user.matchPercent / 100).clamp(0.0, 1.0);
-    const animDuration = Duration(milliseconds: 220);
 
-    return AnimatedContainer(
-      duration: animDuration,
-      curve: Curves.easeOutCubic,
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        color: isCentered ? backdropColor : Colors.transparent,
-        borderRadius: BorderRadius.circular(30),
-        boxShadow: isCentered
-            ? [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.5),
-            blurRadius: 24,
-            offset: const Offset(0, 12),
-          ),
-        ]
-            : const [],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          AnimatedOpacity(
-            opacity: isCentered ? 1.0 : 0.0,
-            duration: animDuration,
-            curve: Curves.easeOutCubic,
-            child: IgnorePointer(
-              ignoring: !isCentered,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(metrics.cardRadius),
+      child: TweenAnimationBuilder<Color?>(
+        tween: ColorTween(end: backdropColor),
+        duration: const Duration(milliseconds: 320),
+        curve: Curves.easeOutCubic,
+        builder: (context, animatedColor, child) {
+          final baseColor = animatedColor ?? backdropColor;
+          return DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  baseColor,
+                  baseColor.withValues(alpha: 0.72),
+                  baseColor.withValues(alpha: 0.14),
+                  Colors.transparent,
+                ],
+                stops: const [0.0, 0.34, 0.62, 0.78],
+              ),
+            ),
+            child: child,
+          );
+        },
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                metrics.cardHorizontalPadding,
+                metrics.cardTopPadding,
+                metrics.cardHorizontalPadding,
+                10,
+              ),
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 240),
+                switchInCurve: Curves.easeOutCubic,
+                switchOutCurve: Curves.easeInCubic,
+                transitionBuilder: (child, animation) {
+                  return FadeTransition(
+                    opacity: animation,
+                    child: SlideTransition(
+                      position: Tween<Offset>(
+                        begin: const Offset(0, 0.08),
+                        end: Offset.zero,
+                      ).animate(animation),
+                      child: child,
+                    ),
+                  );
+                },
                 child: Column(
+                  key: ValueKey<String>(user.id),
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
@@ -414,9 +505,9 @@ class _SlideCard extends StatelessWidget {
                             '${user.name}, ${user.age}',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: Colors.white,
-                              fontSize: 28,
+                              fontSize: metrics.nameFontSize,
                               fontWeight: FontWeight.w800,
                               letterSpacing: -0.6,
                             ),
@@ -425,8 +516,8 @@ class _SlideCard extends StatelessWidget {
                         if (user.verified) ...[
                           const SizedBox(width: 7),
                           Container(
-                            width: 19,
-                            height: 19,
+                            width: metrics.pillFontSize + 7,
+                            height: metrics.pillFontSize + 7,
                             decoration: const BoxDecoration(
                               color: Colors.white,
                               shape: BoxShape.circle,
@@ -434,17 +525,17 @@ class _SlideCard extends StatelessWidget {
                             child: Icon(
                               Icons.check_rounded,
                               color: backdropColor,
-                              size: 13,
+                              size: metrics.pillFontSize + 1,
                             ),
                           ),
                         ],
                       ],
                     ),
-                    const SizedBox(height: 7),
+                    const SizedBox(height: 6),
                     Row(
                       children: [
                         SizedBox(
-                          width: 34,
+                          width: (metrics.width * 0.085).clamp(28.0, 44.0),
                           height: 6,
                           child: ClipRRect(
                             borderRadius: BorderRadius.circular(99),
@@ -465,35 +556,37 @@ class _SlideCard extends StatelessWidget {
                             '${user.matchPercent}% MATCH / ${user.intentLabel}',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: Color(0xFFD6C8C2),
-                              fontSize: 10.5,
+                            style: TextStyle(
+                              color: const Color(0xFFD6C8C2),
+                              fontSize: metrics.metaFontSize,
                               fontWeight: FontWeight.w700,
-                              letterSpacing: 0.7,
+                              letterSpacing: 0.6,
                             ),
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 11),
+                    const SizedBox(height: 10),
                     Wrap(
-                      spacing: 8,
+                      spacing: 6,
                       runSpacing: 6,
                       children: [
                         _MetadataPill(
                           leading: Text(
                             user.flagEmoji,
-                            style: const TextStyle(fontSize: 12),
+                            style: TextStyle(fontSize: metrics.pillFontSize),
                           ),
                           label: user.locationLabel,
+                          fontSize: metrics.pillFontSize,
                         ),
                         _MetadataPill(
                           leading: Icon(
                             Icons.water_drop_rounded,
-                            size: 13,
+                            size: metrics.pillFontSize + 1,
                             color: Colors.white.withValues(alpha: 0.65),
                           ),
                           label: user.genotype,
+                          fontSize: metrics.pillFontSize,
                         ),
                       ],
                     ),
@@ -501,10 +594,48 @@ class _SlideCard extends StatelessWidget {
                 ),
               ),
             ),
-          ),
-          Expanded(
+            const Expanded(child: SizedBox.shrink()),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SwipingImageOverlay extends StatelessWidget {
+  const _SwipingImageOverlay({
+    required this.user,
+    required this.isCentered,
+    required this.metrics,
+    required this.isBookmarked,
+    required this.onToggleBookmark,
+    required this.onAdvance,
+  });
+
+  final UserProfile user;
+  final bool isCentered;
+  final _ResponsiveMetrics metrics;
+  final bool isBookmarked;
+  final VoidCallback onToggleBookmark;
+  final VoidCallback onAdvance;
+
+  @override
+  Widget build(BuildContext context) {
+    const animDuration = Duration(milliseconds: 220);
+
+    return Column(
+      children: [
+        SizedBox(height: metrics.headerTopOffset),
+        Expanded(
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(
+              metrics.cardHorizontalPadding * 0.6,
+              0,
+              metrics.cardHorizontalPadding * 0.6,
+              metrics.cardHorizontalPadding * 0.6,
+            ),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(28),
+              borderRadius: BorderRadius.circular(metrics.imageRadius),
               child: Stack(
                 fit: StackFit.expand,
                 children: [
@@ -513,9 +644,9 @@ class _SlideCard extends StatelessWidget {
                     fit: BoxFit.cover,
                     alignment: Alignment.topCenter,
                     gaplessPlayback: true,
-                    errorBuilder: (_, __, ___) => ColoredBox(
-                      color: backdropColor,
-                      child: const Center(
+                    errorBuilder: (_, __, ___) => const ColoredBox(
+                      color: Color(0xFF1F1918),
+                      child: Center(
                         child: Icon(
                           Icons.portrait_rounded,
                           size: 56,
@@ -553,25 +684,25 @@ class _SlideCard extends StatelessWidget {
                         fit: StackFit.expand,
                         children: [
                           Positioned(
-                            top: 16,
-                            left: 16,
+                            top: 14,
+                            left: 14,
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
                                   user.introTag,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: Colors.white,
-                                    fontSize: 11,
+                                    fontSize: metrics.metaFontSize,
                                     fontWeight: FontWeight.w800,
-                                    letterSpacing: 1.1,
+                                    letterSpacing: 1.0,
                                   ),
                                 ),
-                                const SizedBox(height: 8),
+                                const SizedBox(height: 7),
                                 Container(
                                   padding: const EdgeInsets.symmetric(
-                                    horizontal: 11,
-                                    vertical: 6,
+                                    horizontal: 10,
+                                    vertical: 5,
                                   ),
                                   decoration: BoxDecoration(
                                     color: Colors.white.withValues(alpha: 0.88),
@@ -579,9 +710,9 @@ class _SlideCard extends StatelessWidget {
                                   ),
                                   child: Text(
                                     user.badgeText,
-                                    style: const TextStyle(
-                                      color: Color(0xFF1A1412),
-                                      fontSize: 12,
+                                    style: TextStyle(
+                                      color: const Color(0xFF1A1412),
+                                      fontSize: metrics.pillFontSize,
                                       fontWeight: FontWeight.w600,
                                     ),
                                   ),
@@ -590,9 +721,9 @@ class _SlideCard extends StatelessWidget {
                             ),
                           ),
                           Positioned(
-                            left: 14,
-                            right: 14,
-                            bottom: 14,
+                            left: 12,
+                            right: 12,
+                            bottom: 12,
                             child: Row(
                               crossAxisAlignment: CrossAxisAlignment.end,
                               children: [
@@ -600,19 +731,21 @@ class _SlideCard extends StatelessWidget {
                                   icon: isBookmarked
                                       ? Icons.bookmark_rounded
                                       : Icons.bookmark_border_rounded,
+                                  size: metrics.actionSize,
                                   onTap: onToggleBookmark,
                                 ),
-                                const SizedBox(width: 10),
+                                const SizedBox(width: 8),
                                 _GlassCircleAction(
                                   icon: Icons.near_me_rounded,
+                                  size: metrics.actionSize,
                                   onTap: onAdvance,
                                 ),
                                 const Spacer(),
                                 GestureDetector(
                                   onTap: onAdvance,
                                   child: Container(
-                                    width: 68,
-                                    height: 68,
+                                    width: metrics.likeSize,
+                                    height: metrics.likeSize,
                                     decoration: BoxDecoration(
                                       shape: BoxShape.circle,
                                       gradient: const LinearGradient(
@@ -633,10 +766,10 @@ class _SlideCard extends StatelessWidget {
                                         ),
                                       ],
                                     ),
-                                    child: const Icon(
+                                    child: Icon(
                                       Icons.favorite_rounded,
-                                      color: Color(0xFF141110),
-                                      size: 30,
+                                      color: const Color(0xFF141110),
+                                      size: metrics.likeSize * 0.44,
                                     ),
                                   ),
                                 ),
@@ -651,22 +784,30 @@ class _SlideCard extends StatelessWidget {
               ),
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
 
 class _MetadataPill extends StatelessWidget {
-  const _MetadataPill({required this.leading, required this.label});
+  const _MetadataPill({
+    required this.leading,
+    required this.label,
+    required this.fontSize,
+  });
 
   final Widget leading;
   final String label;
+  final double fontSize;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+      padding: EdgeInsets.symmetric(
+        horizontal: (fontSize * 0.9).clamp(8.0, 13.0),
+        vertical: (fontSize * 0.48).clamp(4.0, 7.0),
+      ),
       decoration: BoxDecoration(
         color: Colors.black.withValues(alpha: 0.34),
         borderRadius: BorderRadius.circular(20),
@@ -676,13 +817,17 @@ class _MetadataPill extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           leading,
-          const SizedBox(width: 6),
-          Text(
-            label,
-            style: const TextStyle(
-              color: Color(0xFFDAD0CC),
-              fontSize: 11.5,
-              fontWeight: FontWeight.w500,
+          const SizedBox(width: 5),
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: const Color(0xFFDAD0CC),
+                fontSize: fontSize,
+                fontWeight: FontWeight.w500,
+              ),
             ),
           ),
         ],
@@ -692,54 +837,62 @@ class _MetadataPill extends StatelessWidget {
 }
 
 class _TopBrandBar extends StatelessWidget {
-  const _TopBrandBar();
+  const _TopBrandBar({required this.metrics});
+
+  final _ResponsiveMetrics metrics;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 2),
+      padding: EdgeInsets.symmetric(
+        horizontal: metrics.isTablet ? 28 : 16,
+        vertical: 2,
+      ),
       child: Row(
         children: [
           Container(
-            width: 42,
-            height: 42,
+            width: metrics.topBarHeight,
+            height: metrics.topBarHeight,
             decoration: const BoxDecoration(
               color: Color(0xFF171717),
               shape: BoxShape.circle,
             ),
-            child: const Icon(
+            child: Icon(
               Icons.drag_handle_rounded,
               color: Colors.white,
-              size: 20,
+              size: metrics.topBarHeight * 0.46,
             ),
           ),
-          const Expanded(
+          Expanded(
             child: Center(
-              child: Text(
-                'SafeSpace',
-                style: TextStyle(
-                  fontFamily: 'Georgia',
-                  fontStyle: FontStyle.italic,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 25,
-                  color: Color(0xFFF3B59B),
-                  letterSpacing: -0.4,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  'SafeSpace',
+                  style: TextStyle(
+                    fontFamily: 'Georgia',
+                    fontStyle: FontStyle.italic,
+                    fontWeight: FontWeight.w700,
+                    fontSize: metrics.brandFontSize,
+                    color: const Color(0xFFF3B59B),
+                    letterSpacing: -0.4,
+                  ),
                 ),
               ),
             ),
           ),
           SizedBox(
-            width: 56,
-            height: 42,
+            width: metrics.topBarHeight + 14,
+            height: metrics.topBarHeight,
             child: Stack(
               alignment: Alignment.centerRight,
               children: [
-                const Padding(
-                  padding: EdgeInsets.only(right: 4, top: 6),
+                Padding(
+                  padding: const EdgeInsets.only(right: 4, top: 6),
                   child: Icon(
                     Icons.shield_outlined,
                     color: Colors.white,
-                    size: 26,
+                    size: metrics.topBarHeight * 0.6,
                   ),
                 ),
                 Positioned(
@@ -754,11 +907,11 @@ class _TopBrandBar extends StatelessWidget {
                       color: const Color(0xFFE91E63),
                       borderRadius: BorderRadius.circular(10),
                     ),
-                    child: const Text(
+                    child: Text(
                       '3/3',
                       style: TextStyle(
                         color: Colors.white,
-                        fontSize: 10,
+                        fontSize: (metrics.metaFontSize - 0.5).clamp(9.0, 11.5),
                         fontWeight: FontWeight.w800,
                       ),
                     ),
@@ -774,9 +927,14 @@ class _TopBrandBar extends StatelessWidget {
 }
 
 class _GlassCircleAction extends StatelessWidget {
-  const _GlassCircleAction({required this.icon, required this.onTap});
+  const _GlassCircleAction({
+    required this.icon,
+    required this.size,
+    required this.onTap,
+  });
 
   final IconData icon;
+  final double size;
   final VoidCallback onTap;
 
   @override
@@ -784,14 +942,14 @@ class _GlassCircleAction extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        width: 48,
-        height: 48,
+        width: size,
+        height: size,
         decoration: BoxDecoration(
           color: Colors.white.withValues(alpha: 0.24),
           shape: BoxShape.circle,
           border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
         ),
-        child: Icon(icon, color: Colors.white, size: 22),
+        child: Icon(icon, color: Colors.white, size: size * 0.46),
       ),
     );
   }
@@ -801,17 +959,23 @@ class _BottomNavigationPill extends StatelessWidget {
   const _BottomNavigationPill({
     required this.activeIndex,
     required this.avatarUrl,
+    required this.metrics,
     required this.onSelectTab,
   });
 
   final int activeIndex;
   final String avatarUrl;
+  final _ResponsiveMetrics metrics;
   final ValueChanged<int> onSelectTab;
 
   @override
   Widget build(BuildContext context) {
+    final iconSize = metrics.isCompact ? 34.0 : 38.0;
+    final hPad = metrics.isCompact ? 14.0 : 18.0;
+    final vPad = metrics.isCompact ? 8.0 : 10.0;
+
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 24),
+      margin: EdgeInsets.symmetric(horizontal: metrics.isTablet ? 36 : 16),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
         color: const Color(0xFF121212),
@@ -824,8 +988,8 @@ class _BottomNavigationPill extends StatelessWidget {
           GestureDetector(
             onTap: () => onSelectTab(0),
             child: Container(
-              width: 38,
-              height: 38,
+              width: iconSize,
+              height: iconSize,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 border: Border.all(
@@ -840,33 +1004,33 @@ class _BottomNavigationPill extends StatelessWidget {
                   fit: BoxFit.cover,
                   alignment: Alignment.topCenter,
                   gaplessPlayback: true,
-                  errorBuilder: (_, __, ___) => const Icon(
+                  errorBuilder: (_, __, ___) => Icon(
                     Icons.person_rounded,
                     color: Colors.white,
-                    size: 18,
+                    size: iconSize * 0.48,
                   ),
                 ),
               ),
             ),
           ),
-          const SizedBox(width: 14),
+          SizedBox(width: metrics.isCompact ? 10 : 14),
           GestureDetector(
             onTap: () => onSelectTab(0),
             child: Icon(
               Icons.grid_view_rounded,
-              size: 22,
+              size: metrics.isCompact ? 20 : 22,
               color: activeIndex == 0
                   ? Colors.white
                   : Colors.white.withValues(alpha: 0.28),
             ),
           ),
-          const SizedBox(width: 14),
+          SizedBox(width: metrics.isCompact ? 10 : 14),
           GestureDetector(
             onTap: () => onSelectTab(1),
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 200),
               curve: Curves.easeOutCubic,
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+              padding: EdgeInsets.symmetric(horizontal: hPad, vertical: vPad),
               decoration: BoxDecoration(
                 color: activeIndex == 1
                     ? Colors.white
@@ -878,7 +1042,7 @@ class _BottomNavigationPill extends StatelessWidget {
                 children: [
                   Icon(
                     Icons.local_fire_department_outlined,
-                    size: 18,
+                    size: metrics.pillFontSize + 5,
                     color: activeIndex == 1
                         ? const Color(0xFF111111)
                         : Colors.white,
@@ -890,7 +1054,7 @@ class _BottomNavigationPill extends StatelessWidget {
                       color: activeIndex == 1
                           ? const Color(0xFF111111)
                           : Colors.white,
-                      fontSize: 13.5,
+                      fontSize: metrics.pillFontSize + 1,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -898,12 +1062,12 @@ class _BottomNavigationPill extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(width: 14),
+          SizedBox(width: metrics.isCompact ? 10 : 14),
           GestureDetector(
             onTap: () => onSelectTab(2),
             child: Icon(
               Icons.chat_bubble_rounded,
-              size: 21,
+              size: metrics.isCompact ? 19 : 21,
               color: activeIndex == 2
                   ? Colors.white
                   : Colors.white.withValues(alpha: 0.28),
