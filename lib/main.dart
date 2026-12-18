@@ -157,7 +157,8 @@ const kUserProfiles = <UserProfile>[
     genotype: 'AA Genotype',
     introTag: 'INTRO 01 / 06',
     badgeText: 'Likes you 😍',
-    bio: 'Product designer who loves slow Sunday mornings, jazz vinyl, and intentional conversations leading to marriage.',
+    bio:
+    'Product designer who loves slow Sunday mornings, jazz vinyl, and intentional conversations leading to marriage.',
     profession: 'Senior Product Designer',
     faithOrValues: 'Faith-grounded & family-oriented',
     relocationPlan: 'Open to relocating within 12 months',
@@ -198,7 +199,8 @@ const kUserProfiles = <UserProfile>[
     genotype: 'AS Genotype',
     introTag: 'INTRO 02 / 06',
     badgeText: 'Super liked you ✨',
-    bio: 'Architect with a soft spot for coastal road trips, family dinners, and building a peaceful, intentional home.',
+    bio:
+    'Architect with a soft spot for coastal road trips, family dinners, and building a peaceful, intentional home.',
     profession: 'Residential Architect',
     faithOrValues: 'Purpose-driven & respectful',
     relocationPlan: 'Flexible between Accra & diaspora',
@@ -239,7 +241,8 @@ const kUserProfiles = <UserProfile>[
     genotype: 'AA Genotype',
     introTag: 'INTRO 03 / 06',
     badgeText: 'Likes you 😍',
-    bio: 'Creative director & hospitality lover looking for genuine partnership, warmth, shared values, and lasting joy.',
+    bio:
+    'Creative director & hospitality lover looking for genuine partnership, warmth, shared values, and lasting joy.',
     profession: 'Creative Director',
     faithOrValues: 'Values grace, loyalty & partnership',
     relocationPlan: 'Open after courtship & engagement',
@@ -280,7 +283,8 @@ const kUserProfiles = <UserProfile>[
     genotype: 'AA Genotype',
     introTag: 'INTRO 04 / 06',
     badgeText: 'Likes you 😍',
-    bio: 'Pharmacist & bookworm. Value loyalty, humor, clear intentions, and building a strong foundation together.',
+    bio:
+    'Pharmacist & bookworm. Value loyalty, humor, clear intentions, and building a strong foundation together.',
     profession: 'Clinical Pharmacist',
     faithOrValues: 'Anchored in faith & family',
     relocationPlan: 'Open to relocation for the right match',
@@ -321,7 +325,8 @@ const kUserProfiles = <UserProfile>[
     genotype: 'AA Genotype',
     introTag: 'INTRO 05 / 06',
     badgeText: 'New match 💫',
-    bio: 'Brand strategist & weekend runner who enjoys thoughtful travel, deep laughter, and a supportive marriage.',
+    bio:
+    'Brand strategist & weekend runner who enjoys thoughtful travel, deep laughter, and a supportive marriage.',
     profession: 'Brand Strategist',
     faithOrValues: 'Faith-led & intentional',
     relocationPlan: 'Open to East Africa or abroad',
@@ -362,7 +367,8 @@ const kUserProfiles = <UserProfile>[
     genotype: 'AA Genotype',
     introTag: 'INTRO 06 / 06',
     badgeText: 'Likes you 😍',
-    bio: 'Finance analyst with a warm heart, strong family ties, and a clear vision for a loving, faith-centered home.',
+    bio:
+    'Finance analyst with a warm heart, strong family ties, and a clear vision for a loving, faith-centered home.',
     profession: 'Financial Analyst',
     faithOrValues: 'Tradition-minded & modern',
     relocationPlan: 'UK-based • Open long-term',
@@ -593,6 +599,319 @@ class _SafeSpaceHomeScreenState extends State<SafeSpaceHomeScreen> {
     }
   }
 
+  Widget _buildMarriageCarouselStage(
+      _ResponsiveMetrics metrics,
+      UserProfile activeUser,
+      Color activeBackdrop,
+      ) {
+    return Column(
+      children: [
+        SizedBox(height: metrics.isCompact ? 2 : 4),
+        Expanded(
+          child: SizedBox(
+            width: metrics.width,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Positioned.fill(
+                  child: Align(
+                    alignment: Alignment.center,
+                    child: SizedBox(
+                      width: metrics.centeredCardWidth,
+                      child: _StationaryProfileCard(
+                        user: activeUser,
+                        backdropColor: activeBackdrop,
+                        metrics: metrics,
+                      ),
+                    ),
+                  ),
+                ),
+                Positioned.fill(
+                  child: CarouselWidget3D(
+                    key: ValueKey<int>(_carouselEpoch),
+                    radius: metrics.carouselRadius,
+                    childScale: metrics.childScale,
+                    onValueChanged: _onCarouselValueChanged,
+                    dragEndBehavior: DragEndBehavior.snapToNearest,
+                    backgroundTapBehavior:
+                    BackgroundTapBehavior.startAndSnapToNearest,
+                    childTapBehavior: ChildTapBehavior.stopAndSnapToChild,
+                    isDragInteractive: true,
+                    onlyRenderForeground: false,
+                    clockwise: false,
+                    backgroundBlur: 0,
+                    spinWhileRotating: false,
+                    shouldRotate: false,
+                    timeForFullRevolution: 24000,
+                    snapTimeInMillis: 240,
+                    perspectiveStrength: 0.0011,
+                    dragSensitivity: 1.65,
+                    children: List.generate(kUserProfiles.length, (position) {
+                      final userIndex = _wrapIndex(
+                        _carouselBaseIndex + position,
+                      );
+                      final user = kUserProfiles[userIndex];
+                      final isCentered = userIndex == _selectedIndex;
+                      final cardBackdrop =
+                          _extractedBackdropColors[user.id] ??
+                              user.fallbackBackdropColor;
+
+                      return CarouselChild(
+                        onTap: () {
+                          if (isCentered) {
+                            _openHeroPreview(user, cardBackdrop);
+                          } else {
+                            _advanceToProfile(userIndex);
+                          }
+                        },
+                        child: SizedBox(
+                          width: metrics.baseSlideWidth,
+                          child: _SwipingImageOverlay(
+                            user: user,
+                            isCentered: isCentered,
+                            metrics: metrics,
+                            isBookmarked: _bookmarkedIds.contains(user.id),
+                            onImageTap: () {
+                              if (isCentered) {
+                                _openHeroPreview(user, cardBackdrop);
+                              } else {
+                                _advanceToProfile(userIndex);
+                              }
+                            },
+                            onToggleBookmark: () => _toggleBookmark(user.id),
+                            onAdvance: () => _advanceToProfile(_selectedIndex + 1),
+                          ),
+                        ),
+                      );
+                    }),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        SizedBox(height: metrics.isCompact ? 4 : 6),
+      ],
+    );
+  }
+
+  Widget _buildSecondaryTabView(
+      int tabIndex,
+      _ResponsiveMetrics metrics,
+      UserProfile activeUser,
+      Color activeBackdrop,
+      ) {
+    if (tabIndex == 0) {
+      return Padding(
+        padding: EdgeInsets.symmetric(
+          horizontal: metrics.cardHorizontalPadding,
+          vertical: 12,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'YOUR MARRIAGE PROFILE & SAVED MATCHES',
+              style: TextStyle(
+                color: Colors.white.withValues(alpha: 0.65),
+                fontSize: metrics.metaFontSize,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 1.1,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: activeBackdrop.withValues(alpha: 0.6),
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+              ),
+              child: Row(
+                children: [
+                  CircleAvatar(
+                    radius: metrics.isCompact ? 26 : 32,
+                    backgroundImage: NetworkImage(activeUser.imageUrl),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '${activeUser.name}, ${activeUser.age}',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: metrics.nameFontSize - 3,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          '${activeUser.genotype} • ${activeUser.intentLabel}',
+                          style: TextStyle(
+                            color: const Color(0xFFF6DE94),
+                            fontSize: metrics.metaFontSize,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  _PressScaleButton(
+                    onTap: () => setState(() => _bottomTabIndex = 1),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 9,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: const Text(
+                        'Explore',
+                        style: TextStyle(
+                          color: Colors.black,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 14),
+            Expanded(
+              child: ListView.separated(
+                physics: const BouncingScrollPhysics(),
+                itemCount: kUserProfiles.length,
+                separatorBuilder: (_, __) => const SizedBox(height: 10),
+                itemBuilder: (context, index) {
+                  final profile = kUserProfiles[index];
+                  final saved = _bookmarkedIds.contains(profile.id);
+                  return ListTile(
+                    onTap: () {
+                      _advanceToProfile(index);
+                      setState(() => _bottomTabIndex = 1);
+                    },
+                    tileColor: Colors.white.withValues(alpha: 0.05),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(18),
+                    ),
+                    leading: CircleAvatar(
+                      backgroundImage: NetworkImage(profile.imageUrl),
+                    ),
+                    title: Text(
+                      '${profile.name}, ${profile.age} • ${profile.matchPercent}% Match',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    subtitle: Text(
+                      '${profile.locationLabel} • ${profile.genotype}',
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.68),
+                        fontSize: 12,
+                      ),
+                    ),
+                    trailing: Icon(
+                      saved
+                          ? Icons.bookmark_rounded
+                          : Icons.chevron_right_rounded,
+                      color: saved ? const Color(0xFFF6DE94) : Colors.white54,
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return Padding(
+      padding: EdgeInsets.symmetric(
+        horizontal: metrics.cardHorizontalPadding,
+        vertical: 12,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'INTENTIONAL CONVERSATIONS',
+            style: TextStyle(
+              color: Colors.white.withValues(alpha: 0.65),
+              fontSize: metrics.metaFontSize,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 1.1,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Expanded(
+            child: ListView.separated(
+              physics: const BouncingScrollPhysics(),
+              itemCount: kUserProfiles.length,
+              separatorBuilder: (_, __) => const SizedBox(height: 10),
+              itemBuilder: (context, index) {
+                final profile = kUserProfiles[index];
+                final cardBackdrop =
+                    _extractedBackdropColors[profile.id] ??
+                        profile.fallbackBackdropColor;
+                return ListTile(
+                  onTap: () => _openHeroPreview(profile, cardBackdrop),
+                  tileColor: Colors.white.withValues(alpha: 0.06),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                  leading: CircleAvatar(
+                    backgroundImage: NetworkImage(profile.imageUrl),
+                  ),
+                  title: Text(
+                    profile.name,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  subtitle: Text(
+                    profile.prompts.first.answer,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.7),
+                      fontSize: 12,
+                    ),
+                  ),
+                  trailing: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 9,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF6DE94).withValues(alpha: 0.16),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(
+                      '${profile.matchPercent}%',
+                      style: const TextStyle(
+                        color: Color(0xFFF6DE94),
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final metrics = _ResponsiveMetrics(MediaQuery.sizeOf(context));
@@ -622,103 +941,46 @@ class _SafeSpaceHomeScreenState extends State<SafeSpaceHomeScreen> {
             child: Column(
               children: [
                 _TopBrandBar(metrics: metrics),
-                SizedBox(height: metrics.isCompact ? 2 : 4),
                 Expanded(
-                  child: SizedBox(
-                    width: metrics.width,
-                    child: Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        Positioned.fill(
-                          child: Align(
-                            alignment: Alignment.center,
-                            child: SizedBox(
-                              width: metrics.centeredCardWidth,
-                              child: _StationaryProfileCard(
-                                user: activeUser,
-                                backdropColor: activeBackdrop,
-                                metrics: metrics,
-                              ),
-                            ),
-                          ),
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 260),
+                    switchInCurve: Curves.easeOutCubic,
+                    switchOutCurve: Curves.easeInCubic,
+                    transitionBuilder: (child, animation) {
+                      return FadeTransition(
+                        opacity: animation,
+                        child: SlideTransition(
+                          position: Tween<Offset>(
+                            begin: const Offset(0, 0.025),
+                            end: Offset.zero,
+                          ).animate(animation),
+                          child: child,
                         ),
-                        Positioned.fill(
-                          child: CarouselWidget3D(
-                            key: ValueKey<int>(_carouselEpoch),
-                            radius: metrics.carouselRadius,
-                            childScale: metrics.childScale,
-                            onValueChanged: _onCarouselValueChanged,
-                            dragEndBehavior: DragEndBehavior.snapToNearest,
-                            backgroundTapBehavior:
-                            BackgroundTapBehavior.startAndSnapToNearest,
-                            childTapBehavior:
-                            ChildTapBehavior.stopAndSnapToChild,
-                            isDragInteractive: true,
-                            onlyRenderForeground: false,
-                            clockwise: false,
-                            backgroundBlur: 0,
-                            spinWhileRotating: false,
-                            shouldRotate: false,
-                            timeForFullRevolution: 24000,
-                            snapTimeInMillis: 240,
-                            perspectiveStrength: 0.0011,
-                            dragSensitivity: 1.65,
-                            children: List.generate(kUserProfiles.length, (
-                                position,
-                                ) {
-                              final userIndex = _wrapIndex(
-                                _carouselBaseIndex + position,
-                              );
-                              final user = kUserProfiles[userIndex];
-                              final isCentered = userIndex == _selectedIndex;
-                              final cardBackdrop =
-                                  _extractedBackdropColors[user.id] ??
-                                      user.fallbackBackdropColor;
-
-                              return CarouselChild(
-                                onTap: () {
-                                  if (isCentered) {
-                                    _openHeroPreview(user, cardBackdrop);
-                                  } else {
-                                    _advanceToProfile(userIndex);
-                                  }
-                                },
-                                child: SizedBox(
-                                  width: metrics.baseSlideWidth,
-                                  child: _SwipingImageOverlay(
-                                    user: user,
-                                    isCentered: isCentered,
-                                    metrics: metrics,
-                                    isBookmarked: _bookmarkedIds.contains(
-                                      user.id,
-                                    ),
-                                    onImageTap: () {
-                                      if (isCentered) {
-                                        _openHeroPreview(user, cardBackdrop);
-                                      } else {
-                                        _advanceToProfile(userIndex);
-                                      }
-                                    },
-                                    onToggleBookmark: () =>
-                                        _toggleBookmark(user.id),
-                                    onAdvance: () =>
-                                        _advanceToProfile(_selectedIndex + 1),
-                                  ),
-                                ),
-                              );
-                            }),
-                          ),
-                        ),
-                      ],
+                      );
+                    },
+                    child: KeyedSubtree(
+                      key: ValueKey<int>(_bottomTabIndex),
+                      child: _bottomTabIndex == 1
+                          ? _buildMarriageCarouselStage(
+                        metrics,
+                        activeUser,
+                        activeBackdrop,
+                      )
+                          : _buildSecondaryTabView(
+                        _bottomTabIndex,
+                        metrics,
+                        activeUser,
+                        activeBackdrop,
+                      ),
                     ),
                   ),
                 ),
-                SizedBox(height: metrics.isCompact ? 4 : 6),
                 _BottomNavigationPill(
                   activeIndex: _bottomTabIndex,
                   avatarUrl: activeUser.imageUrl,
                   metrics: metrics,
                   onSelectTab: (idx) {
+                    if (idx == _bottomTabIndex) return;
                     HapticFeedback.selectionClick();
                     setState(() => _bottomTabIndex = idx);
                   },
@@ -982,8 +1244,6 @@ class _ProfilePreviewScreenState extends State<ProfilePreviewScreen> {
                           ),
                         ),
                         const SizedBox(height: 12),
-                        // Multiple photos strip: tap thumbnail to preview, or
-                        // tap the expand icon / active photo to view full screen.
                         SizedBox(
                           height: metrics.isTablet ? 96 : 78,
                           child: ListView.separated(
@@ -1885,8 +2145,6 @@ class _SwipingImageOverlay extends StatelessWidget {
                     ),
                   ),
                 ),
-                // Dim non-centered side slides so the centered index and its
-                // content stay crisp, bright, and visually prioritized.
                 AnimatedOpacity(
                   opacity: isCentered ? 0.0 : 1.0,
                   duration: animDuration,
@@ -2249,6 +2507,8 @@ class _TopBrandBar extends StatelessWidget {
   }
 }
 
+/// Smooth bottom navigation pill with fluid highlight expansion, active dot,
+/// and responsive spacing across screen sizes.
 class _BottomNavigationPill extends StatelessWidget {
   const _BottomNavigationPill({
     required this.activeIndex,
@@ -2264,110 +2524,171 @@ class _BottomNavigationPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final iconSize = metrics.isCompact ? 34.0 : 38.0;
+    final avatarSize = metrics.isCompact ? 34.0 : 38.0;
     final hPad = metrics.isCompact ? 14.0 : 18.0;
     final vPad = metrics.isCompact ? 8.0 : 10.0;
+    final gap = metrics.isCompact ? 8.0 : 12.0;
 
-    return Container(
-      margin: EdgeInsets.symmetric(horizontal: metrics.isTablet ? 32 : 12),
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      decoration: BoxDecoration(
-        color: const Color(0xFF121212),
-        borderRadius: BorderRadius.circular(40),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          GestureDetector(
-            onTap: () => onSelectTab(0),
-            child: Container(
-              width: iconSize,
-              height: iconSize,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: activeIndex == 0
-                      ? Colors.white
-                      : Colors.white.withValues(alpha: 0.25),
-                ),
-              ),
-              child: ClipOval(
-                child: Image.network(
-                  avatarUrl,
-                  fit: BoxFit.cover,
-                  alignment: Alignment.topCenter,
-                  gaplessPlayback: true,
-                  errorBuilder: (_, __, ___) => Icon(
-                    Icons.person_rounded,
-                    color: Colors.white,
-                    size: iconSize * 0.48,
-                  ),
-                ),
-              ),
+    return SafeArea(
+      top: false,
+      child: Container(
+        margin: EdgeInsets.symmetric(horizontal: metrics.isTablet ? 32 : 12),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        decoration: BoxDecoration(
+          color: const Color(0xFF121212).withValues(alpha: 0.96),
+          borderRadius: BorderRadius.circular(42),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.45),
+              blurRadius: 20,
+              offset: const Offset(0, 8),
             ),
-          ),
-          SizedBox(width: metrics.isCompact ? 10 : 14),
-          GestureDetector(
-            onTap: () => onSelectTab(0),
-            child: Icon(
-              Icons.grid_view_rounded,
-              size: metrics.isCompact ? 20 : 22,
-              color: activeIndex == 0
-                  ? Colors.white
-                  : Colors.white.withValues(alpha: 0.28),
-            ),
-          ),
-          SizedBox(width: metrics.isCompact ? 10 : 14),
-          GestureDetector(
-            onTap: () => onSelectTab(1),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              curve: Curves.easeOutQuart,
-              padding: EdgeInsets.symmetric(horizontal: hPad, vertical: vPad),
-              decoration: BoxDecoration(
-                color: activeIndex == 1
-                    ? Colors.white
-                    : Colors.white.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(28),
-              ),
-              child: Row(
+          ],
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _PressScaleButton(
+              onTap: () => onSelectTab(0),
+              pressedScale: 0.93,
+              child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(
-                    Icons.local_fire_department_outlined,
-                    size: metrics.pillFontSize + 5,
-                    color: activeIndex == 1
-                        ? const Color(0xFF111111)
-                        : Colors.white,
+                  AnimatedContainer(
+                    duration: const Duration(milliseconds: 220),
+                    curve: Curves.easeOutCubic,
+                    width: avatarSize,
+                    height: avatarSize,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: activeIndex == 0
+                            ? const Color(0xFFF6DE94)
+                            : Colors.white.withValues(alpha: 0.25),
+                        width: activeIndex == 0 ? 2.0 : 1.0,
+                      ),
+                    ),
+                    child: ClipOval(
+                      child: Image.network(
+                        avatarUrl,
+                        fit: BoxFit.cover,
+                        alignment: Alignment.topCenter,
+                        gaplessPlayback: true,
+                        errorBuilder: (_, __, ___) => Icon(
+                          Icons.person_rounded,
+                          color: Colors.white,
+                          size: avatarSize * 0.48,
+                        ),
+                      ),
+                    ),
                   ),
-                  const SizedBox(width: 6),
-                  Text(
-                    'Marriage',
-                    style: TextStyle(
-                      color: activeIndex == 1
-                          ? const Color(0xFF111111)
-                          : Colors.white,
-                      fontSize: metrics.pillFontSize + 1,
-                      fontWeight: FontWeight.w600,
+                  const SizedBox(height: 3),
+                  AnimatedContainer(
+                    duration: const Duration(milliseconds: 220),
+                    width: activeIndex == 0 ? 12 : 0,
+                    height: 3,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF6DE94),
+                      borderRadius: BorderRadius.circular(99),
                     ),
                   ),
                 ],
               ),
             ),
-          ),
-          SizedBox(width: metrics.isCompact ? 10 : 14),
-          GestureDetector(
-            onTap: () => onSelectTab(2),
-            child: Icon(
-              Icons.chat_bubble_rounded,
-              size: metrics.isCompact ? 19 : 21,
-              color: activeIndex == 2
-                  ? Colors.white
-                  : Colors.white.withValues(alpha: 0.28),
+            SizedBox(width: gap),
+            _PressScaleButton(
+              onTap: () => onSelectTab(0),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+                child: Icon(
+                  Icons.grid_view_rounded,
+                  size: metrics.isCompact ? 20 : 22,
+                  color: activeIndex == 0
+                      ? Colors.white
+                      : Colors.white.withValues(alpha: 0.34),
+                ),
+              ),
             ),
-          ),
-        ],
+            SizedBox(width: gap),
+            _PressScaleButton(
+              onTap: () => onSelectTab(1),
+              pressedScale: 0.96,
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 260),
+                curve: Curves.fastOutSlowIn,
+                padding: EdgeInsets.symmetric(
+                  horizontal: activeIndex == 1 ? hPad + 2 : hPad,
+                  vertical: vPad,
+                ),
+                decoration: BoxDecoration(
+                  color: activeIndex == 1
+                      ? Colors.white
+                      : Colors.white.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(28),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      activeIndex == 1
+                          ? Icons.local_fire_department_rounded
+                          : Icons.local_fire_department_outlined,
+                      size: metrics.pillFontSize + 5,
+                      color: activeIndex == 1
+                          ? const Color(0xFF111111)
+                          : Colors.white,
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      'Marriage',
+                      style: TextStyle(
+                        color: activeIndex == 1
+                            ? const Color(0xFF111111)
+                            : Colors.white,
+                        fontSize: metrics.pillFontSize + 1,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            SizedBox(width: gap),
+            _PressScaleButton(
+              onTap: () => onSelectTab(2),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 4,
+                    ),
+                    child: Icon(
+                      activeIndex == 2
+                          ? Icons.chat_bubble_rounded
+                          : Icons.chat_bubble_outline_rounded,
+                      size: metrics.isCompact ? 19 : 21,
+                      color: activeIndex == 2
+                          ? Colors.white
+                          : Colors.white.withValues(alpha: 0.34),
+                    ),
+                  ),
+                  AnimatedContainer(
+                    duration: const Duration(milliseconds: 220),
+                    width: activeIndex == 2 ? 12 : 0,
+                    height: 3,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF6DE94),
+                      borderRadius: BorderRadius.circular(99),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
